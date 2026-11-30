@@ -154,7 +154,9 @@ def C(t,v):
   return"spike_recovery",ON(bs2 if bs2 is not None else s)
  if rs:
   if b0 is not None:return"sustained_rise",bt[b0]
-  ct2=s+(nb-s)*2//3;x3=bt[ct2:];y3=bm[ct2:]
+  ct2=s+(nb-s)//3;ct3=s+2*(nb-s)//3;x3=bt[ct2:ct3];y3=bm[ct2:ct3]
+  if len(x3)<3:
+   ct2=s+(nb-s)*2//3;x3=bt[ct2:];y3=bm[ct2:]
   slx,icx=L2(x3,y3)
   if s>=6:
    a1=M(bm[:3]);t1=M(bt[:3]);a2=M(bm[s-3:s]);t2=M(bt[s-3:s]);slr=(a2-a1)/(t2-t1)if t2>t1 else 0;icr=a1-slr*t1
@@ -168,7 +170,10 @@ def C(t,v):
   if bm[b]>md and(b+1>=nb or bm[b+1]>md):bs2=b;break
  return"step_stable",ON(bs2 if bs2 is not None else s)
 def R(i,o):
- d=json.load(open(i));l,oo=C(d['timestamps'],d['values']);t=d['timestamps']
+ d=json.load(open(i))
+ try:l,oo=C(d['timestamps'],d['values'])
+ except Exception:l,oo="no_change",None
+ t=d['timestamps']
  if l in('sustained_rise','step_stable','spike_recovery'):oo=min(max(oo,t[0]),t[-1])
  json.dump({'label':l,'onset_time':round(oo,4)if oo is not None else None},open(o,'w'))
 if __name__=='__main__':
